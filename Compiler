@@ -1,0 +1,90 @@
+import sys
+
+
+def compile_to_binary(text):
+    """Компилирует текст/число в машинный двоичный код"""
+    
+    # Пробуем как число
+    try:
+        num = int(text)
+        print(f"\n{'='*60}")
+        print(f"КОМПИЛЯЦИЯ ЧИСЛА: {num}")
+        print(f"{'='*60}\n")
+        
+        # Преобразуем в двоичный
+        binary = bin(abs(num))[2:]
+        
+        # Дополняем до кратности 8 (байты)
+        padding = (8 - len(binary) % 8) % 8
+        binary = '0' * padding + binary
+        
+        # Показываем результат
+        print("МАШИННЫЙ КОД (двоичный):")
+        print("─" * 60)
+        
+        # Выводим по байтам
+        bytes_list = [binary[i:i+8] for i in range(0, len(binary), 8)]
+        for i, byte in enumerate(bytes_list):
+            decimal = int(byte, 2)
+            hex_val = f"0x{decimal:02X}"
+            print(f"Байт {i}: {byte}  =  {decimal:3d} (dec)  =  {hex_val} (hex)")
+        
+        # Весь код одной строкой
+        print("\nВесь код: " + ' '.join(bytes_list))
+        print(f"Размер: {len(bytes_list)} байт")
+        
+    except ValueError:
+        # Это текст
+        print(f"\n{'='*60}")
+        print(f"КОМПИЛЯЦИЯ ТЕКСТА: {text}")
+        print(f"{'='*60}\n")
+        
+        print("МАШИННЫЙ КОД (двоичный):")
+        print("─" * 60)
+        print(f"{'Символ':<8} {'ASCII':<8} {'Двоичный':<12} {'HEX':<8}")
+        print("─" * 60)
+        
+        all_bytes = []
+        for char in text:
+            ascii_val = ord(char)
+            binary = format(ascii_val, '08b')
+            hex_val = f"0x{ascii_val:02X}"
+            
+            display = repr(char) if char in [' ', '\n', '\t'] else char
+            print(f"{display:<8} {ascii_val:<8} {binary:<12} {hex_val:<8}")
+            all_bytes.append(binary)
+        
+        # Весь код одной строкой
+        print("\nВесь код: " + ' '.join(all_bytes))
+        print(f"Размер: {len(all_bytes)} байт")
+    
+    print(f"\n{'='*60}\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        # Из командной строки
+        text = ' '.join(sys.argv[1:])
+        compile_to_binary(text)
+    else:
+        # Интерактивный режим
+        print("\n" + "█"*60)
+        print("     КОМПИЛЯТОР В МАШИННЫЙ ДВОИЧНЫЙ КОД")
+        print("█"*60)
+        print("\nВведите текст или число для компиляции")
+        print("(или 'a' для выхода из системы)\n")
+        
+        while True:
+            try:
+                text = input(">>> ")
+                
+                if text.lower() == 'a':
+                    print("\n Выход из системы\n")
+                    break
+                    
+                if text.strip():
+                    compile_to_binary(text)
+                    
+            except KeyboardInterrupt:
+                print("\n\n Выход из системы\n")
+                break
